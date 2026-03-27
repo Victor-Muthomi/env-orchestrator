@@ -1,0 +1,10 @@
+[2026-03-26 06:18:04] [INFO] info-test
+[2026-03-26 06:18:04] [WARN] warn-test
+[2026-03-26 06:18:04] [ERROR] error-test
+[2026-03-26 06:39:50] [INFO] Step 1/6: System setup
+[2026-03-26 06:39:51] [INFO] Package already installed: git
+[2026-03-26 06:39:51] [INFO] Package already installed: curl
+[2026-03-26 06:39:51] [INFO] Package already installed: build-essential
+[2026-03-26 06:39:51] [INFO] Package already installed: unzip
+[2026-03-26 06:39:51] [INFO] System setup complete. No package changes were needed.
+[2026-03-26 06:39:51] [INFO] Step 2/6: Git setup
