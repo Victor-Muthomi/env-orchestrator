@@ -73,6 +73,21 @@ devctl_env_prompt_value() {
 		suffix=""
 	fi
 
+	if devctl_is_noninteractive; then
+		if [[ -z "$default_value" ]]; then
+			devctl_warning "Non-interactive mode requires a value for ${prompt}."
+			return 1
+		fi
+
+		if "$validator" "$default_value"; then
+			printf '%s' "$default_value"
+			return 0
+		fi
+
+		devctl_warning "Default value for ${prompt} is invalid in non-interactive mode."
+		return 1
+	fi
+
 	while true; do
 		if [[ "$hide_input" == "true" ]]; then
 			printf '%s %s: ' "$prompt" "$suffix" >&2
@@ -167,8 +182,11 @@ run_env_setup() {
 		fi
 	fi
 
-	db_url_default="${DEVCTL_DB_URL_DEFAULT:-$(devctl_env_default_from_example "$example_file" DB_URL)}"
-	secret_default="${DEVCTL_SECRET_KEY_DEFAULT:-$(devctl_env_default_from_example "$example_file" SECRET_KEY)}"
+	db_url_default="${DEVCTL_DB_URL:-${DEVCTL_DB_URL_DEFAULT:-$(devctl_env_default_from_example "$example_file" DB_URL)}}"
+	secret_default="${DEVCTL_SECRET_KEY:-${DEVCTL_SECRET_KEY_DEFAULT:-$(devctl_env_default_from_example "$example_file" SECRET_KEY)}}"
+	if [[ -z "$secret_default" ]]; then
+		secret_default="$(devctl_generate_secret 32)"
+	fi
 
 	db_url="$(devctl_env_prompt_value 'DB URL' "$db_url_default" devctl_env_validate_db_url false true)"
 	secret_key="$(devctl_env_prompt_value 'Secret key' "$secret_default" devctl_env_validate_secret_key true false)"

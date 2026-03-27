@@ -17,6 +17,18 @@ devctl_print_menu() {
 }
 
 devctl_prompt_choice() {
+	local configured_choice
+
+	if configured_choice="$(devctl_value_from_env_vars DEVCTL_SETUP_CHOICE)"; then
+		printf '%s' "$configured_choice"
+		return 0
+	fi
+
+	if devctl_is_noninteractive; then
+		printf '1'
+		return 0
+	fi
+
 	printf 'Select an option [1-5]: ' >&2
 	read -r choice
 	printf '%s' "$choice"
@@ -70,6 +82,24 @@ devctl_confirm() {
 			default_answer="N"
 			;;
 	esac
+
+	if devctl_is_noninteractive; then
+		if devctl_assume_yes; then
+			log_info "Auto-confirmed yes: $prompt"
+			return 0
+		fi
+
+		case "$default_answer" in
+			Y|y)
+				log_info "Auto-selected default yes: $prompt"
+				return 0
+				;;
+			*)
+				log_info "Auto-selected default no: $prompt"
+				return 1
+				;;
+		esac
+	fi
 
 	while true; do
 		printf '%s %s ' "$prompt" "$suffix" >&2

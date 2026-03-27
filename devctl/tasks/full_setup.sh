@@ -45,5 +45,7 @@ run_full_setup() {
 }
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
-	run_full_setup
+	devctl_init_runtime "$@"
+	set -- "${DEVCTL_REMAINING_ARGS[@]}"
+	run_full_setup "$@"
 fi

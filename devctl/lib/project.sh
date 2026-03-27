@@ -43,6 +43,16 @@ devctl_project_prompt_dir() {
 	local default_dir="${1:-$PWD}"
 	local project_dir
 
+	if project_dir="$(devctl_value_from_env_vars DEVCTL_PROJECT_DIR)"; then
+		printf '%s' "$project_dir"
+		return 0
+	fi
+
+	if devctl_is_noninteractive; then
+		printf '%s' "$default_dir"
+		return 0
+	fi
+
 	printf 'Project directory [%s]: ' "$default_dir" >&2
 	read -r project_dir
 	printf '%s' "${project_dir:-$default_dir}"
@@ -50,6 +60,16 @@ devctl_project_prompt_dir() {
 
 devctl_project_prompt_type() {
 	local choice
+
+	if choice="$(devctl_value_from_env_vars DEVCTL_PROJECT_TYPE)"; then
+		printf '%s' "$choice"
+		return 0
+	fi
+
+	if devctl_is_noninteractive; then
+		printf '1'
+		return 0
+	fi
 
 	devctl_section_header "Project Type"
 	printf '1. Flask\n'

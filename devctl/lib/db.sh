@@ -93,21 +93,43 @@ devctl_db_ensure_service_running() {
 
 devctl_db_prompt_value() {
 	local prompt="$1"
+	local default_value="${2:-}"
 	local value
+
+	if devctl_is_noninteractive; then
+		if [[ -z "$default_value" ]]; then
+			log_error "Non-interactive mode requires a value for: $prompt"
+			return 1
+		fi
+
+		printf '%s' "$default_value"
+		return 0
+	fi
 
 	printf '%s: ' "$prompt" >&2
 	read -r value
-	printf '%s' "$value"
+	printf '%s' "${value:-$default_value}"
 }
 
 devctl_db_prompt_secret() {
 	local prompt="$1"
+	local default_value="${2:-}"
 	local secret
+
+	if devctl_is_noninteractive; then
+		if [[ -z "$default_value" ]]; then
+			log_error "Non-interactive mode requires a value for: $prompt"
+			return 1
+		fi
+
+		printf '%s' "$default_value"
+		return 0
+	fi
 
 	printf '%s: ' "$prompt" >&2
 	read -r -s secret
 	printf '\n' >&2
-	printf '%s' "$secret"
+	printf '%s' "${secret:-$default_value}"
 }
 
 devctl_db_role_exists() {
@@ -161,6 +183,7 @@ devctl_db_output_connection_string() {
 }
 
 run_db_setup() {
+	local database_default role_default role_password_default
 	local database_name role_name role_password
 
 	devctl_log_init
@@ -169,11 +192,15 @@ run_db_setup() {
 	devctl_db_require_postgres_tools
 	devctl_db_ensure_service_running
 
-	database_name="$(devctl_db_prompt_value 'Database name')"
-	role_name="$(devctl_db_prompt_value 'Database user')"
+	database_default="${DEVCTL_DB_NAME:-${DEVCTL_DB_NAME_DEFAULT:-frappe}}"
+	role_default="${DEVCTL_DB_USER:-${DEVCTL_DB_USER_DEFAULT:-frappe}}"
+	role_password_default="${DEVCTL_DB_PASSWORD:-${DEVCTL_DB_PASSWORD_DEFAULT:-$(devctl_generate_secret 24)}}"
+
+	database_name="$(devctl_db_prompt_value 'Database name' "$database_default")"
+	role_name="$(devctl_db_prompt_value 'Database user' "$role_default")"
 
 	while true; do
-		role_password="$(devctl_db_prompt_secret 'Database password (hidden)')"
+		role_password="$(devctl_db_prompt_secret 'Database password (hidden)' "$role_password_default")"
 		if [[ -n "$role_password" ]]; then
 			break
 		fi

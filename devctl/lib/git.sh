@@ -44,6 +44,20 @@ devctl_prompt_git_identity() {
 	current_name="$(devctl_git_global_value user.name)"
 	current_email="$(devctl_git_global_value user.email)"
 
+	name="${DEVCTL_GIT_NAME:-$current_name}"
+	email="${DEVCTL_GIT_EMAIL:-$current_email}"
+
+	if devctl_is_noninteractive; then
+		if [[ -z "$name" || -z "$email" ]]; then
+			log_error "Git name and email are required in non-interactive mode."
+			return 1
+		fi
+
+		DEVCTL_GIT_NAME="$name"
+		DEVCTL_GIT_EMAIL="$email"
+		return 0
+	fi
+
 	printf 'Git name [%s]: ' "${current_name:-not set}" >&2
 	read -r name
 	name="${name:-$current_name}"

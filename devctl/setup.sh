@@ -25,25 +25,31 @@ run_task() {
 }
 
 main_menu() {
+	local choice
+	local status
+
 	while true; do
-		devctl_clear_screen
-		devctl_print_header
-		devctl_print_menu
+		if ! devctl_is_noninteractive; then
+			devctl_clear_screen
+			devctl_print_header
+			devctl_print_menu
+		fi
 
 		choice="$(devctl_prompt_choice)"
+		status=0
 
 		case "$choice" in
 			1)
-				run_task "$TASKS_DIR/full_setup.sh" "Full Setup"
+				run_task "$TASKS_DIR/full_setup.sh" "Full Setup" || status=$?
 				;;
 			2)
-				run_task "$TASKS_DIR/system_setup.sh" "System Setup"
+				run_task "$TASKS_DIR/system_setup.sh" "System Setup" || status=$?
 				;;
 			3)
-				run_task "$TASKS_DIR/project_setup.sh" "Project Setup"
+				run_task "$TASKS_DIR/project_setup.sh" "Project Setup" || status=$?
 				;;
 			4)
-				run_task "$TASKS_DIR/docker_setup.sh" "Docker Setup"
+				run_task "$TASKS_DIR/docker_setup.sh" "Docker Setup" || status=$?
 				;;
 			5|q|Q|quit|exit)
 				devctl_info "Exiting devctl."
@@ -52,9 +58,17 @@ main_menu() {
 			*)
 				devctl_error "Invalid selection. Choose a number from 1 to 5."
 				devctl_pause
+				status=1
 				;;
 		esac
+
+		if devctl_is_noninteractive; then
+			return "$status"
+		fi
 	done
 }
 
-main_menu
+devctl_init_runtime "$@"
+set -- "${DEVCTL_REMAINING_ARGS[@]}"
+
+main_menu "$@"

@@ -40,6 +40,16 @@ devctl_workspace_prompt_path() {
 	local default_path="${1:-~/workspace}"
 	local input_path
 
+	if input_path="$(devctl_value_from_env_vars DEVCTL_WORKSPACE_DIR)"; then
+		printf '%s' "$input_path"
+		return 0
+	fi
+
+	if devctl_is_noninteractive; then
+		printf '%s' "$default_path"
+		return 0
+	fi
+
 	printf 'Workspace directory [%s]: ' "$default_path" >&2
 	read -r input_path
 	printf '%s' "${input_path:-$default_path}"
@@ -48,6 +58,16 @@ devctl_workspace_prompt_path() {
 devctl_workspace_prompt_custom_dirs() {
 	local default_dirs="backend,frontend,tools"
 	local input_dirs
+
+	if input_dirs="$(devctl_value_from_env_vars DEVCTL_WORKSPACE_DIRS)"; then
+		printf '%s' "$input_dirs"
+		return 0
+	fi
+
+	if devctl_is_noninteractive; then
+		printf '%s' "$default_dirs"
+		return 0
+	fi
 
 	printf 'Custom subdirectories (comma-separated) [%s]: ' "$default_dirs" >&2
 	read -r input_dirs
